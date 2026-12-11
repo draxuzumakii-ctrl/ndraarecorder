@@ -36,7 +36,7 @@ jobs:
           fi
 
       - name: Set up JDK 17 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -55,19 +55,17 @@ jobs:
               break
             fi
           done
-
           if [ -z "$SDKMANAGER" ]; then
             echo "::error::sdkmanager tidak ditemukan di Android SDK runner."
             exit 1
           fi
-
           echo "ANDROID_SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
 
-      - name: Install Android SDK 35, Build Tools & CMake 3.22.1
+      - name: Install Android SDK 35, Build Tools, NDK 27 & CMake 3.22.1
         shell: bash
         run: |
           yes | "$ANDROID_SDKMANAGER" --licenses > /dev/null || true
-          "$ANDROID_SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "cmake;3.22.1"
+          "$ANDROID_SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "cmake;3.22.1" "ndk;27.0.12077973"
 
       - name: Setup Gradle Cache
         uses: gradle/actions/setup-gradle@v4
@@ -88,7 +86,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew :app:assembleDebug --stacktrace --console=plain 2>&1 | tee gradle-build.log
+          ./gradlew :app:assembleDebug --stacktrace --console=plain --no-daemon 2>&1 | tee gradle-build.log
 
       - name: Print Build Failure Diagnostics
         if: failure()
@@ -98,7 +96,7 @@ jobs:
           echo "::error::Build Debug APK gagal. Memeriksa ringkasan error log..."
           if [ -f "gradle-build.log" ]; then
             echo "=== Ringkasan Error Gradle ==="
-            grep -nE "FAILURE:|Execution failed|Exception:|e: file:|error:|CMake Error" gradle-build.log | tail -n 80 || true
+            grep -nE "FAILURE:|Execution failed|Exception:|e: file:|error:|CMake Error|NDK" gradle-build.log | tail -n 80 || true
             echo "=== 120 Baris Terakhir gradle-build.log ==="
             tail -n 120 gradle-build.log || true
           fi
