@@ -38,17 +38,19 @@ class ThermalMonitor(context: Context) {
 
     fun start() {
         if (registered) return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && listener != null) {
+        val activeListener = listener
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && activeListener != null) {
             publishStatus(powerManager.currentThermalStatus)
-            powerManager.addThermalStatusListener(listener)
+            powerManager.addThermalStatusListener(activeListener)
             registered = true
         }
     }
 
     fun stop() {
         if (!registered) return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && listener != null) {
-            runCatching { powerManager.removeThermalStatusListener(listener) }
+        val activeListener = listener
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && activeListener != null) {
+            runCatching { powerManager.removeThermalStatusListener(activeListener) }
         }
         registered = false
     }
