@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.NDRARecorder" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/background_dark</item>
+        <item name="android:statusBarColor">#262A2F</item>
+        <item name="android:navigationBarColor">#22262B</item>
+    </style>
+</resources>

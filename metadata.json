@@ -1,0 +1,6 @@
+{
+  "name": "NDRARECORDER",
+  "description": "High-performance screen recorder with Dark Soft UI, dual-source soft-clipping audio mixer, smart FPS detection, bookmarks, and local gallery.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

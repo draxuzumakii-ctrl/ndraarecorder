@@ -1,0 +1,134 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-canvas: #262a2f;
+    --surface-raised: #2c3137;
+    --surface-elevated: #31373e;
+    --surface-inset: #1f2327;
+    --border-hairline: rgba(255, 255, 255, 0.07);
+    --text-primary: #f1f3f5;
+    --text-secondary: #adb5bd;
+    --text-muted: #7c848e;
+    --accent-ember: #e53935;
+    --accent-ember-bright: #ff4d4d;
+    --accent-ember-soft: rgba(229, 57, 53, 0.16);
+    --status-ready: #10b981;
+    --status-warning: #f59e0b;
+    --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Tactile Dark Soft UI surfaces */
+.neu-raised {
+  background: linear-gradient(145deg, #2b3036, #24282d);
+  box-shadow:
+    6px 6px 14px rgba(17, 19, 22, 0.72),
+    -4px -4px 12px rgba(56, 62, 70, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+.neu-raised-sm {
+  background: linear-gradient(145deg, #2b3036, #23272c);
+  box-shadow:
+    4px 4px 10px rgba(17, 19, 22, 0.65),
+    -3px -3px 8px rgba(56, 62, 70, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.neu-inset {
+  background: #1f2327;
+  box-shadow:
+    inset 3px 3px 7px rgba(14, 16, 19, 0.85),
+    inset -2px -2px 6px rgba(52, 58, 66, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.035);
+}
+
+.neu-ember-glow {
+  box-shadow:
+    0 8px 24px rgba(229, 57, 53, 0.34),
+    inset 0 1px 1px rgba(255, 255, 255, 0.24);
+}
+
+/* Custom range slider for Dark Soft UI */
+input[type="range"].neu-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  background: #1d2024;
+  box-shadow:
+    inset 2px 2px 4px rgba(12, 14, 16, 0.9),
+    inset -1px -1px 3px rgba(54, 60, 68, 0.25);
+  outline: none;
+}
+
+input[type="range"].neu-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ff4d4d, #d32f2f);
+  border: 2px solid #f1f3f5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].neu-range::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+input[type="range"].neu-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ff4d4d, #d32f2f);
+  border: 2px solid #f1f3f5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
