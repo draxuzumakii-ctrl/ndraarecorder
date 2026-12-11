@@ -98,7 +98,10 @@ jobs:
         run: |
           echo "::error::Unit test atau kompilasi testDebugUnitTest gagal. Memeriksa ringkasan log..."
           if [ -f "gradle-test.log" ]; then
-            grep -nE "FAILURE:|FAILED|AssertionError|Exception:|e: file:|CMake Error|NDK" gradle-test.log | tail -n 80 || true
+            grep -nE "FAILURE:|FAILED|AssertionError|Exception:|e: file:|CMake Error|NDK" gradle-test.log | tail -n 80 | while IFS= read -r line; do
+              echo "$line"
+              echo "::error::$line"
+            done || true
             tail -n 120 gradle-test.log || true
           fi
           find app/.cxx -name "CMakeError.log" -exec sh -c 'echo "=== {} ==="; cat "{}"' \; 2>/dev/null || true

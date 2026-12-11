@@ -190,7 +190,8 @@ fun HomeScreen(
         }
 
         // Thermal Alert
-        if (config.thermalWarningEnabled && thermal.level.isWarning && thermal.advisoryMessage != null) {
+        val thermalAdvisory = thermal.advisoryMessage
+        if (config.thermalWarningEnabled && thermal.level.isWarning && thermalAdvisory != null) {
             item {
                 SoftCard {
                     Text(
@@ -201,7 +202,7 @@ fun HomeScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = thermal.advisoryMessage,
+                        text = thermalAdvisory,
                         color = NdraColors.TextSecondary,
                         fontSize = 12.sp
                     )
@@ -441,10 +442,11 @@ fun HomeScreen(
                     onSelect = onApplyPreset
                 )
                 val eval = capabilities?.presetEvaluations?.get(config.preset)
-                if (eval?.advisoryReason != null) {
+                val advisoryReason = eval?.advisoryReason
+                if (advisoryReason != null) {
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text(text = eval.advisoryReason, fontSize = 12.sp, color = NdraColors.WarningAmber)
-                    eval.fallbackSuggestion?.let { sug ->
+                    Text(text = advisoryReason, fontSize = 12.sp, color = NdraColors.WarningAmber)
+                    eval?.fallbackSuggestion?.let { sug ->
                         Text(text = sug, fontSize = 12.sp, color = NdraColors.TextSecondary)
                     }
                 }

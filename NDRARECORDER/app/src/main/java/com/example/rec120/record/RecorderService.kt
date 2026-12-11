@@ -114,19 +114,20 @@ class RecorderService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
+        val incomingIntent = intent ?: return START_NOT_STICKY
+        when (incomingIntent.action) {
             ACTION_START -> {
                 if (sessionActive.get() || finalizing.get()) {
                     return START_NOT_STICKY
                 }
-                val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, Activity.RESULT_CANCELED)
+                val resultCode = incomingIntent.getIntExtra(EXTRA_RESULT_CODE, Activity.RESULT_CANCELED)
                 @Suppress("DEPRECATION")
                 val data: Intent? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    intent.getParcelableExtra(EXTRA_RESULT_DATA, Intent::class.java)
+                    incomingIntent.getParcelableExtra(EXTRA_RESULT_DATA, Intent::class.java)
                 } else {
-                    intent.getParcelableExtra(EXTRA_RESULT_DATA)
+                    incomingIntent.getParcelableExtra(EXTRA_RESULT_DATA)
                 }
-                val wantAudioExtra = intent.getBooleanExtra(EXTRA_WANT_AUDIO, true)
+                val wantAudioExtra = incomingIntent.getBooleanExtra(EXTRA_WANT_AUDIO, true)
                 if (resultCode == Activity.RESULT_OK && data != null) {
                     val hasAudioPerm = ContextCompat.checkSelfPermission(
                         this,
