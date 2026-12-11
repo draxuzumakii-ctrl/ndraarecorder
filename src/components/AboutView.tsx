@@ -14,8 +14,17 @@ import { buildZipBlob } from '../engine/zipBuilder';
 import { DeviceCapabilities } from '../types/recorder';
 import { SoftInset, SoftSurface } from './NeuPrimitives';
 
-const ANDROID_PROJECT_FILES = import.meta.glob('/NDRARECORDER/**/*', {
-  query: '?raw',
+const ANDROID_PROJECT_FILES = import.meta.glob(
+  ['/NDRARECORDER/**/*', '!/NDRARECORDER/**/*.jar'],
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }
+) as Record<string, string>;
+
+const ANDROID_BINARY_FILES = import.meta.glob('/NDRARECORDER/**/*.jar', {
+  query: '?url',
   import: 'default',
   eager: true,
 }) as Record<string, string>;
@@ -60,9 +69,19 @@ export const AboutView: React.FC<AboutViewProps> = ({
     }
   };
 
-  const handleDownloadAndroidZip = () => {
+  const handleDownloadAndroidZip = async () => {
     if (projectEntries.length === 0) return;
-    const blob = buildZipBlob(projectEntries);
+    const binaryEntries = await Promise.all(
+      Object.entries(ANDROID_BINARY_FILES).map(async ([path, url]) => {
+        const res = await fetch(url);
+        const buf = await res.arrayBuffer();
+        return {
+          path: path.replace(/^\/+/, ''),
+          content: new Uint8Array(buf),
+        };
+      })
+    );
+    const blob = buildZipBlob([...projectEntries, ...binaryEntries]);
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -113,7 +132,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
           <button
             type="button"
             disabled={projectEntries.length === 0}
-            onClick={handleDownloadAndroidZip}
+            onClick={() => void handleDownloadAndroidZip()}
             className="flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-br from-[#FF4D4D] to-[#C62828] px-4 py-2 text-xs font-semibold text-white neu-ember-glow whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40"
           >
             <Download className="h-4 w-4" />

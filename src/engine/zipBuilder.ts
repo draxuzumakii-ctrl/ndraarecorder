@@ -1,6 +1,6 @@
 export interface ZipInputFile {
   path: string;
-  content: string;
+  content: string | Uint8Array;
 }
 
 const CRC_TABLE = (() => {
@@ -36,7 +36,8 @@ export function buildZipBlob(files: ZipInputFile[]): Blob {
   for (const file of files) {
     const cleanPath = file.path.replace(/^\/+/, '');
     const nameBytes = encoder.encode(cleanPath);
-    const dataBytes = encoder.encode(file.content);
+    const dataBytes =
+      typeof file.content === 'string' ? encoder.encode(file.content) : file.content;
     const crc = crc32(dataBytes);
 
     // Local file header (30 bytes + name)

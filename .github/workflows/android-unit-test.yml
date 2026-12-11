@@ -1,0 +1,89 @@
+name: Android Unit Tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-unit-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: Run NDRARECORDER JVM Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Detect Android project root
+        id: project
+        shell: bash
+        run: |
+          if [ -f "NDRARECORDER/settings.gradle.kts" ]; then
+            echo "dir=NDRARECORDER" >> "$GITHUB_OUTPUT"
+          elif [ -f "settings.gradle.kts" ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Tidak ditemukan settings.gradle.kts di folder NDRARECORDER/ maupun root repository."
+            exit 1
+          fi
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK & Accept Licenses
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 35, Build Tools & CMake 3.22.1
+        shell: bash
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "cmake;3.22.1"
+
+      - name: Setup Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run Debug Unit Tests
+        working-directory: ${{ steps.project.outputs.dir }}
+        shell: bash
+        run: |
+          set -o pipefail
+          chmod +x ./gradlew
+          ./gradlew :app:testDebugUnitTest --stacktrace --console=plain 2>&1 | tee gradle-test.log
+
+      - name: Print Unit Test Failure Summary
+        if: failure()
+        working-directory: ${{ steps.project.outputs.dir }}
+        shell: bash
+        run: |
+          echo "::error::Sebagian unit test gagal. Memeriksa ringkasan hasil test..."
+          if [ -f "gradle-test.log" ]; then
+            grep -nE "FAILURE:|FAILED|AssertionError|Exception:|e: file:" gradle-test.log | tail -n 80 || true
+            tail -n 100 gradle-test.log || true
+          fi
+          find app/build/test-results -name "*.xml" -exec grep -H "<failure\|<error" {} \; 2>/dev/null || true
+
+      - name: Upload Unit Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NDRARECORDER-unit-test-reports
+          path: |
+            ${{ steps.project.outputs.dir }}/app/build/test-results/testDebugUnitTest/
+            ${{ steps.project.outputs.dir }}/app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
+          retention-days: 14

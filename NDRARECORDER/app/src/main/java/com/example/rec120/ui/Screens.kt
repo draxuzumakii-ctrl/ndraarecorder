@@ -717,7 +717,7 @@ fun GalleryScreen(
                     focusedTextColor = NdraColors.TextPrimary,
                     unfocusedTextColor = NdraColors.TextPrimary,
                     focusedBorderColor = NdraColors.EmberPrimary,
-                    unfocusedBorderColor = NdraColors.BorderSubtle,
+                    unfocusedBorderColor = NdraColors.BorderHairline,
                     focusedContainerColor = NdraColors.SurfaceInset,
                     unfocusedContainerColor = NdraColors.SurfaceInset
                 ),
@@ -1049,7 +1049,7 @@ fun VideoInfoScreen(
                             focusedTextColor = NdraColors.TextPrimary,
                             unfocusedTextColor = NdraColors.TextPrimary,
                             focusedBorderColor = NdraColors.EmberPrimary,
-                            unfocusedBorderColor = NdraColors.BorderSubtle,
+                            unfocusedBorderColor = NdraColors.BorderHairline,
                             focusedContainerColor = NdraColors.SurfaceInset,
                             unfocusedContainerColor = NdraColors.SurfaceInset
                         ),
